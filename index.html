@@ -100,22 +100,26 @@ button{
 
 if ("serviceWorker" in navigator) {
 
+    // Quando um service worker novo assume, recarrega a pagina
+    // uma vez para mostrar a base mais recente.
+    const tinhaVersaoAnterior = !!navigator.serviceWorker.controller;
+    let recarregou = false;
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (tinhaVersaoAnterior && !recarregou) {
+            recarregou = true;
+            window.location.reload();
+        }
+    });
+
     navigator.serviceWorker
-        .register("./service-worker.js")
-        .then(() => {
-
-            console.log(
-                "Service Worker registrado."
-            );
-
+        .register("./service-worker.js", { updateViaCache: "none" })
+        .then(reg => {
+            console.log("Service Worker registrado.");
+            reg.update();
         })
-        .catch((erro) => {
-
-            console.log(
-                "Service Worker não encontrado:",
-                erro
-            );
-
+        .catch(erro => {
+            console.log("Service Worker não encontrado:", erro);
         });
 
 }
